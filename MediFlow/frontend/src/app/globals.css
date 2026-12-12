@@ -1,0 +1,141 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-script: var(--font-script-face), Georgia, serif;
+
+  /* Brand: deep clinical teal */
+  --color-brand-50: #eefaf7;
+  --color-brand-100: #d4f1ea;
+  --color-brand-200: #a8e2d5;
+  --color-brand-300: #72cbb9;
+  --color-brand-400: #3fae9b;
+  --color-brand-500: #1f9283;
+  --color-brand-600: #0f766e;
+  --color-brand-700: #0c5f59;
+  --color-brand-800: #0b4c48;
+  --color-brand-900: #093e3b;
+  --color-brand-950: #042624;
+
+  /* Ink: text */
+  --color-ink-900: #0f1d2b;
+  --color-ink-700: #33485c;
+  --color-ink-500: #5b6f82;
+  --color-ink-300: #a9b7c4;
+
+  /* Surfaces */
+  --color-canvas: #f6f9f9;
+  --color-mint: #e9f7f2;
+  --color-sky-tint: #eaf4fb;
+
+  --shadow-card: 0 1px 2px rgb(15 29 43 / 0.04), 0 4px 16px -6px rgb(15 29 43 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 29 43 / 0.05), 0 16px 40px -12px rgb(15 29 43 / 0.18);
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  background: var(--color-canvas);
+  color: var(--color-ink-900);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Visible, consistent focus ring for keyboard users. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--color-brand-600);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Native select styling (Safari especially) ignores padding, so icons inside the field overlap the text.
+   Drop it and draw our own chevron. */
+.mf-select {
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235b6f82' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  background-size: 1rem;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hero backdrop: soft grid + gradient */
+.hero-grid {
+  background-image:
+    radial-gradient(60rem 30rem at 85% -10%, rgb(114 203 185 / 0.35), transparent 60%),
+    radial-gradient(40rem 24rem at -10% 20%, rgb(186 222 245 / 0.55), transparent 60%),
+    linear-gradient(to right, rgb(15 118 110 / 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(15 118 110 / 0.06) 1px, transparent 1px);
+  background-size: auto, auto, 40px 40px, 40px 40px;
+}
+
+@keyframes flow-dash {
+  to {
+    stroke-dashoffset: -200;
+  }
+}
+.flow-line {
+  stroke-dasharray: 6 10;
+  animation: flow-dash 12s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .flow-line {
+    animation: none;
+  }
+}
+
+/* ---------- Manoj-style homepage ---------- */
+
+/* Token board: rows glide to their new rank. */
+.board-row {
+  transition:
+    transform 700ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 500ms ease,
+    background-color 400ms ease;
+}
+@keyframes board-blink {
+  50% {
+    opacity: 0.35;
+  }
+}
+.board-blink {
+  animation: board-blink 1.1s steps(2, start) infinite;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+.rise-in {
+  animation: rise-in 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .board-row,
+  .board-blink,
+  .rise-in {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+  }
+}
