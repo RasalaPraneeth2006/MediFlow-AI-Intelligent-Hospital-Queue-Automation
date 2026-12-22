@@ -24,7 +24,7 @@ const SIZES: Record<ButtonSize, string> = {
 
 export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize = "md", extra?: string) {
   return cn(
-    "inline-flex items-center justify-center font-semibold whitespace-nowrap transition-colors disabled:cursor-not-allowed",
+    "inline-flex items-center justify-center font-semibold tracking-[-0.005em] whitespace-nowrap transition-colors disabled:cursor-not-allowed",
     VARIANTS[variant],
     SIZES[size],
     extra,

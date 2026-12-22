@@ -12,20 +12,22 @@ import { useToast } from "@/components/ui/Toast";
 import { api, errorMessage, type Appointment, type Notification } from "@/lib/api";
 import { todayISO } from "@/lib/format";
 import { useApiData } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { ActiveVisitCard } from "./ActiveVisitCard";
 import { AppointmentCard } from "./AppointmentCard";
 import { NotificationsList } from "./NotificationsList";
 
 const QUICK = [
-  { href: "/patient/book", label: "Book a visit", icon: CalendarPlus },
-  { href: "/hospitals", label: "Find hospitals", icon: Search },
-  { href: "/patient/visits", label: "Prescriptions", icon: FileText },
-  { href: "/welfare", label: "Welfare schemes", icon: HandHeart },
+  { href: "/patient/book", labelKey: "dashboard.quickBook", icon: CalendarPlus },
+  { href: "/hospitals", labelKey: "dashboard.quickHospitals", icon: Search },
+  { href: "/patient/visits", labelKey: "dashboard.quickPrescriptions", icon: FileText },
+  { href: "/welfare", labelKey: "dashboard.quickWelfare", icon: HandHeart },
 ];
 
 export function PatientDashboard() {
   const { session } = useSession();
+  const { t } = useI18n();
   const toast = useToast();
   const visits = useApiData(() => api.patient.visits(), [], { pollMs: 10_000 });
   const appts = useApiData(() => api.patient.appointments(), []);
@@ -47,7 +49,7 @@ export function PatientDashboard() {
       const updated = await api.patient.markRead(n.id);
       notes.mutate((prev) => prev?.map((x) => (x.id === n.id ? updated : x)));
     } catch (e) {
-      toast.error("Couldn't update message", errorMessage(e));
+      toast.error(t("dashboard.messageError"), errorMessage(e));
     }
   };
 
@@ -57,10 +59,10 @@ export function PatientDashboard() {
     try {
       const updated = await api.patient.cancel(cancelling.id);
       appts.mutate((prev) => prev?.map((a) => (a.id === updated.id ? updated : a)));
-      toast.success("Simulated booking cancelled");
+      toast.success(t("dashboard.cancelSuccess"));
       setCancelling(null);
     } catch (e) {
-      toast.error("Couldn't cancel", errorMessage(e));
+      toast.error(t("dashboard.cancelError"), errorMessage(e));
     } finally {
       setBusy(false);
     }
@@ -69,15 +71,15 @@ export function PatientDashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-sm text-ink-500">Welcome back</p>
-        <h1 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">{session?.name ?? "Patient"}</h1>
+        <p className="text-sm text-ink-500">{t("dashboard.welcomeBack")}</p>
+        <h1 className="font-display text-2xl font-bold text-ink-900 sm:text-3xl">{session?.name ?? t("dashboard.patient")}</h1>
       </div>
 
       {visits.loading ? (
-        <LoadingBlock label="Checking for an active visit…" />
+        <LoadingBlock label={t("dashboard.checkingVisit")} />
       ) : visits.error && !visits.data ? (
         <Card>
-          <ErrorState error={visits.error} onRetry={visits.reload} title="Couldn't load your visit status" />
+          <ErrorState error={visits.error} onRetry={visits.reload} title={t("dashboard.visitLoadError")} />
         </Card>
       ) : active.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -88,7 +90,7 @@ export function PatientDashboard() {
       ) : null}
 
       <nav aria-label="Quick links" className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-        {QUICK.map(({ href, label, icon: Icon }) => (
+        {QUICK.map(({ href, labelKey, icon: Icon }) => (
           <Link
             key={href}
             href={href}
@@ -97,7 +99,7 @@ export function PatientDashboard() {
             <span className="grid size-10 place-items-center rounded-xl bg-mint text-brand-700">
               <Icon className="size-5" aria-hidden />
             </span>
-            {label}
+            {t(labelKey)}
           </Link>
         ))}
       </nav>
@@ -105,7 +107,7 @@ export function PatientDashboard() {
       <div className="grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="upcoming-h">
           <h2 id="upcoming-h" className="mb-3 font-semibold text-ink-900">
-            Upcoming appointments
+            {t("dashboard.upcomingTitle")}
           </h2>
           {appts.loading ? (
             <LoadingBlock />
@@ -117,11 +119,11 @@ export function PatientDashboard() {
             <Card>
               <EmptyState
                 icon={<CalendarPlus className="size-5" aria-hidden />}
-                title="No upcoming appointments"
-                description="Request a visit at a demo hospital. Bookings are simulated."
+                title={t("dashboard.noUpcomingTitle")}
+                description={t("dashboard.noUpcomingDesc")}
                 action={
                   <Link href="/patient/book" className="text-sm font-semibold text-brand-700 hover:text-brand-900">
-                    Book a visit →
+                    {t("dashboard.bookCta")}
                   </Link>
                 }
               />
@@ -134,7 +136,7 @@ export function PatientDashboard() {
                   appointment={a}
                   action={
                     <Button variant="ghost" size="sm" onClick={() => setCancelling(a)}>
-                      Cancel
+                      {t("common.cancel")}
                     </Button>
                   }
                 />
@@ -148,9 +150,11 @@ export function PatientDashboard() {
             <CardHeader
               title={
                 <span id="inbox-h">
-                  Messages{" "}
+                  {t("dashboard.messagesTitle")}{" "}
                   {unread > 0 && (
-                    <span className="ml-1 rounded-full bg-brand-700 px-2 py-0.5 text-xs font-bold text-white">{unread} new</span>
+                    <span className="ml-1 rounded-full bg-brand-700 px-2 py-0.5 text-xs font-bold text-white">
+                      {t("dashboard.newBadge", { count: unread })}
+                    </span>
                   )}
                 </span>
               }
@@ -172,12 +176,17 @@ export function PatientDashboard() {
         onConfirm={confirmCancel}
         busy={busy}
         tone="danger"
-        title="Cancel this simulated booking?"
-        confirmLabel="Cancel booking"
+        title={t("dashboard.cancelDialogTitle")}
+        confirmLabel={t("dashboard.cancelDialogConfirm")}
       >
         <p>
-          {cancelling?.hospital_name} · {cancelling?.department_name} on {cancelling?.slot_date}. No real appointment
-          exists; this only updates the demo record.
+          {cancelling
+            ? t("dashboard.cancelDialogBody", {
+                hospital: cancelling.hospital_name,
+                department: cancelling.department_name,
+                date: cancelling.slot_date,
+              })
+            : ""}
         </p>
       </ConfirmDialog>
     </div>

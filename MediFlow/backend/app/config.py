@@ -20,6 +20,12 @@ class Settings(BaseSettings):
     login_window_seconds: int = 900
     cors_origins: list[str] = ["http://localhost:3000", "http://127.0.0.1:3000"]
     version: str = "0.1.0"
+    # AI Patient Assistant configuration
+    ai_daily_query_limit: int = 30
+    ai_provider: str = "auto"  # auto | ollama | local
+    ollama_base_url: str = "http://localhost:11434"
+    ollama_model: str = "qwen2.5:7b"
+    ollama_timeout_seconds: float = 20.0
 
 
 @lru_cache

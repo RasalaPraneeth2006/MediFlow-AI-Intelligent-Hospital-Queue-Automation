@@ -9,6 +9,7 @@ import { Field, Input } from "@/components/ui/Field";
 import { OtpInput } from "@/components/ui/OtpInput";
 import { ApiError, api, errorMessage, type OtpRequestResponse } from "@/lib/api";
 import { PHONE_RE } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 import { saveSession, useSession } from "@/lib/session";
 
 type Step = "phone" | "otp" | "name";
@@ -22,6 +23,7 @@ export function PatientLoginForm() {
   const params = useSearchParams();
   const next = safeNext(params.get("next"));
   const { ready, session } = useSession();
+  const { setLang, t } = useI18n();
 
   const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
@@ -40,7 +42,7 @@ export function PatientLoginForm() {
     e?.preventDefault();
     setError(null);
     if (!PHONE_RE.test(phone)) {
-      setFieldError("Enter a 10-digit Indian mobile number starting with 6, 7, 8 or 9.");
+      setFieldError(t("login.errPhone"));
       return;
     }
     setFieldError(null);
@@ -53,7 +55,7 @@ export function PatientLoginForm() {
     } catch (err) {
       setError(
         err instanceof ApiError && err.code === "rate_limited"
-          ? "Too many code requests for this number. Please wait a few minutes and try again."
+          ? t("login.errRateLimit")
           : errorMessage(err),
       );
     } finally {
@@ -65,11 +67,11 @@ export function PatientLoginForm() {
     e?.preventDefault();
     setError(null);
     if (!/^\d{6}$/.test(otp)) {
-      setFieldError("Enter the 6-digit code.");
+      setFieldError(t("login.errOtp"));
       return;
     }
     if (step === "name" && name.trim().length < 2) {
-      setFieldError("Please enter your full name.");
+      setFieldError(t("login.errName"));
       return;
     }
     setFieldError(null);
@@ -89,6 +91,9 @@ export function PatientLoginForm() {
         expiresAt: Date.now() + res.expires_in * 1000,
         patient: res.patient,
       });
+      if (res.patient.preferred_language) {
+        setLang(res.patient.preferred_language, { syncServer: false });
+      }
       router.replace(next);
     } catch (err) {
       if (err instanceof ApiError && err.is("name_required")) {
@@ -109,14 +114,14 @@ export function PatientLoginForm() {
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold text-ink-900">
-            {step === "phone" ? "Patient sign in" : step === "otp" ? "Enter your code" : "Welcome — what's your name?"}
+            {step === "phone" ? t("login.titlePhone") : step === "otp" ? t("login.titleOtp") : t("login.titleName")}
           </h1>
           <p className="text-sm text-ink-500">
             {step === "phone"
-              ? "Use your mobile number. New here? We'll create your profile."
+              ? t("login.subtitlePhone")
               : step === "otp"
-                ? `Code for +91 ${phone}`
-                : "This number is new to MediFlow. Add your name to create your demo profile."}
+                ? t("login.subtitleOtp", { phone })
+                : t("login.subtitleName")}
           </p>
         </div>
       </div>
@@ -129,7 +134,7 @@ export function PatientLoginForm() {
 
       {step === "phone" && (
         <form onSubmit={requestOtp} noValidate className="space-y-4">
-          <Field label="Mobile number" required error={fieldError} hint="Demo: any valid number works, e.g. 9876500001">
+          <Field label={t("login.mobileLabel")} required error={fieldError} hint={t("login.mobileHint")}>
             {(p) => (
               <div className="flex">
                 <span className="inline-flex items-center rounded-l-xl border border-r-0 border-slate-300 bg-slate-50 px-3 text-sm text-ink-500">
@@ -150,7 +155,7 @@ export function PatientLoginForm() {
             )}
           </Field>
           <Button type="submit" size="lg" className="w-full" loading={busy}>
-            Send code
+            {t("login.sendCode")}
           </Button>
         </form>
       )}
@@ -160,28 +165,28 @@ export function PatientLoginForm() {
           {challenge?.demo_otp && (
             <div className="rounded-2xl border-2 border-dashed border-violet-300 bg-violet-50 p-4">
               <p className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-violet-800">
-                <MessageSquareOff className="size-4" aria-hidden /> Demo code — no SMS sent
+                <MessageSquareOff className="size-4" aria-hidden /> {t("login.demoCodeTitle")}
               </p>
               <p className="mt-1 font-mono text-3xl font-bold tracking-[0.3em] text-violet-950" aria-label={`Demo code ${challenge.demo_otp.split("").join(" ")}`}>
                 {challenge.demo_otp}
               </p>
               <p className="mt-1 text-xs text-violet-900">
-                This is a demo environment, so no SMS is sent. The one-time code is shown here instead.
+                {t("login.demoCodeBody")}
               </p>
             </div>
           )}
           {challenge && !challenge.demo_otp && (
-            <Alert tone="info">A code was requested. In demo mode no SMS is delivered; ask the demo operator for the code.</Alert>
+            <Alert tone="info">{t("login.otpNotDelivered")}</Alert>
           )}
           <div>
             <p id="otp-label" className="mb-1.5 text-sm font-medium text-ink-700">
-              6-digit code
+              {t("login.codeLabel")}
             </p>
             <OtpInput value={otp} onChange={setOtp} disabled={busy} invalid={!!fieldError && step === "otp"} describedBy="otp-label" />
-            <p className="mt-1.5 text-xs text-ink-500">Code expires in {Math.round((challenge?.expires_in ?? 300) / 60)} minutes.</p>
+            <p className="mt-1.5 text-xs text-ink-500">{t("login.codeExpires", { minutes: Math.round((challenge?.expires_in ?? 300) / 60) })}</p>
           </div>
           {step === "name" && (
-            <Field label="Full name" required error={fieldError}>
+            <Field label={t("login.fullName")} required error={fieldError}>
               {(p) => (
                 <Input {...p} autoFocus autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} className="h-12 text-base" />
               )}
@@ -189,7 +194,7 @@ export function PatientLoginForm() {
           )}
           {fieldError && step === "otp" && <p className="text-xs font-medium text-red-700">{fieldError}</p>}
           <Button type="submit" size="lg" className="w-full" loading={busy}>
-            {step === "name" ? "Create profile & sign in" : "Verify & sign in"}
+            {step === "name" ? t("login.createProfileSignIn") : t("login.verifySignIn")}
           </Button>
           <div className="flex items-center justify-between text-sm">
             <button
@@ -201,10 +206,10 @@ export function PatientLoginForm() {
                 setFieldError(null);
               }}
             >
-              <ArrowLeft className="size-4" aria-hidden /> Change number
+              <ArrowLeft className="size-4" aria-hidden /> {t("login.changeNumber")}
             </button>
             <button type="button" className="font-semibold text-brand-700 hover:text-brand-900" onClick={() => requestOtp()} disabled={busy}>
-              Resend code
+              {t("login.resendCode")}
             </button>
           </div>
         </form>
@@ -214,16 +219,17 @@ export function PatientLoginForm() {
 }
 
 export function PatientLoginAside() {
+  const { t } = useI18n();
   return (
     <div className="space-y-4 pt-6">
-      <h2 className="font-display text-3xl font-bold tracking-tight text-ink-900">Your OPD visit, on your phone.</h2>
+      <h2 className="font-display text-3xl font-bold tracking-tight text-ink-900">{t("login.asideTitle")}</h2>
       <ul className="space-y-3 text-ink-700">
-        <li>• See your live token and position in the queue</li>
-        <li>• Request a visit at a demo hospital (simulated)</li>
-        <li>• Read and print prescriptions signed by your doctor</li>
+        <li>{t("login.asideBullet1")}</li>
+        <li>{t("login.asideBullet2")}</li>
+        <li>{t("login.asideBullet3")}</li>
       </ul>
       <p className="max-w-md text-sm text-ink-500">
-        Demo environment: your profile and visits are synthetic and are not shared with any real hospital.
+        {t("login.asideNote")}
       </p>
     </div>
   );

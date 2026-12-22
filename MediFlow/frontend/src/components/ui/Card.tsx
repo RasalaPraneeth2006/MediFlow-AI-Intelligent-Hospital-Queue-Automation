@@ -4,7 +4,7 @@ import { cn } from "@/lib/format";
 export function Card({ className, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
-      className={cn("rounded-2xl border border-slate-200/80 bg-white shadow-[var(--shadow-card)]", className)}
+      className={cn("rounded-2xl border border-slate-200/90 bg-white shadow-[var(--shadow-card)]", className)}
       {...rest}
     />
   );
@@ -28,8 +28,8 @@ export function CardHeader({
       <div className="flex min-w-0 items-start gap-3">
         {icon && <div className="mt-0.5 text-brand-700">{icon}</div>}
         <div className="min-w-0">
-          <h2 className="text-base font-semibold text-ink-900">{title}</h2>
-          {description && <p className="mt-0.5 text-sm text-ink-500">{description}</p>}
+          <h2 className="text-[1.0625rem] font-semibold leading-snug tracking-[-0.01em] text-ink-900">{title}</h2>
+          {description && <p className="mt-0.5 text-sm leading-relaxed text-ink-500">{description}</p>}
         </div>
       </div>
       {action && <div className="flex shrink-0 items-center gap-2">{action}</div>}

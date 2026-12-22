@@ -10,11 +10,13 @@ import { LoadingBlock } from "@/components/ui/Spinner";
 import { api } from "@/lib/api";
 import { cn, ENCOUNTER_STATUS_LABEL, formatDate } from "@/lib/format";
 import { useApiData } from "@/lib/hooks";
+import { useI18n } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { PrescriptionView } from "./PrescriptionView";
 
 export function VisitsView() {
   const { session } = useSession();
+  const { t } = useI18n();
   const visits = useApiData(() => api.patient.visits(), []);
   const [open, setOpen] = useState<number | null>(null);
   const patient = session?.kind === "patient" ? session.patient : null;
@@ -26,7 +28,7 @@ export function VisitsView() {
 
   return (
     <div>
-      <PageHeader title="My visits" description="Your visit history and prescriptions signed by your doctor." />
+      <PageHeader title={t("visits.title")} description={t("visits.desc")} />
       {visits.loading ? (
         <LoadingBlock />
       ) : visits.error ? (
@@ -35,7 +37,7 @@ export function VisitsView() {
         </Card>
       ) : !visits.data || visits.data.length === 0 ? (
         <Card>
-          <EmptyState icon={<FileText className="size-5" aria-hidden />} title="No visits yet" description="After a check-in, your visits appear here." />
+          <EmptyState icon={<FileText className="size-5" aria-hidden />} title={t("visits.emptyTitle")} description={t("visits.emptyDesc")} />
         </Card>
       ) : (
         <ul className="space-y-3">
@@ -64,11 +66,11 @@ export function VisitsView() {
                           aria-expanded={isOpen}
                           className="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-brand-700 hover:bg-brand-50"
                         >
-                          Prescription
+                          {t("visits.prescription")}
                           <ChevronDown className={cn("size-4 transition-transform", isOpen && "rotate-180")} aria-hidden />
                         </button>
                       ) : (
-                        <span className="text-xs text-ink-500">No signed prescription</span>
+                        <span className="text-xs text-ink-500">{t("visits.noSignedRx")}</span>
                       )}
                     </div>
                   </div>

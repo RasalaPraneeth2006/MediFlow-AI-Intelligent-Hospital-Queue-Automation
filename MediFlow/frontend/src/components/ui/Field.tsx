@@ -6,7 +6,7 @@ import { useId } from "react";
 import { cn } from "@/lib/format";
 
 const CONTROL =
-  "block w-full rounded-xl border border-slate-300 bg-white px-3 text-sm text-ink-900 shadow-xs placeholder:text-ink-300 transition-colors hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/25 disabled:bg-slate-50 disabled:text-ink-500 aria-[invalid=true]:border-red-500";
+  "block w-full rounded-xl border border-slate-300 bg-white px-3 text-[0.9375rem] text-ink-900 shadow-xs placeholder:text-ink-300 transition-colors hover:border-slate-400 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20 disabled:bg-slate-50 disabled:text-ink-500 aria-[invalid=true]:border-red-500";
 
 export function Input({ className, ...rest }: InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(CONTROL, "h-10", className)} {...rest} />;
@@ -49,7 +49,7 @@ export function Field({
   const describedBy = [hint ? hintId : null, error ? errId : null].filter(Boolean).join(" ") || undefined;
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label htmlFor={id} className="block text-sm font-medium text-ink-700">
+      <label htmlFor={id} className="block text-sm font-medium leading-snug text-ink-700">
         {label}
         {required && (
           <span className="text-red-700" aria-hidden>
@@ -59,7 +59,7 @@ export function Field({
       </label>
       {children({ id, "aria-invalid": error ? true : undefined, "aria-describedby": describedBy })}
       {hint && !error && (
-        <p id={hintId} className="text-xs text-ink-500">
+        <p id={hintId} className="text-[0.8125rem] leading-normal text-ink-500">
           {hint}
         </p>
       )}

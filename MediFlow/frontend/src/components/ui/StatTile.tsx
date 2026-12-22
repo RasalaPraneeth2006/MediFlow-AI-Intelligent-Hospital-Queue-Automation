@@ -23,14 +23,14 @@ export function StatTile({
     slate: "bg-slate-100 text-slate-700",
   }[tone];
   return (
-    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[var(--shadow-card)]">
+    <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-[var(--shadow-card)]">
       <div className="flex items-start justify-between gap-2">
         {icon && <div className={cn("grid size-9 place-items-center rounded-xl", toneCls)}>{icon}</div>}
         <DemoBadge />
       </div>
-      <p className="mt-3 text-sm font-medium text-ink-500">{label}</p>
-      <p className="tabular mt-0.5 font-display text-2xl font-bold text-ink-900">{value}</p>
-      {hint && <p className="mt-1 text-xs text-ink-500">{hint}</p>}
+      <p className="mt-3 text-sm font-medium leading-snug text-ink-500">{label}</p>
+      <p className="tabular mt-0.5 font-display text-[1.75rem] font-bold leading-tight tracking-[-0.02em] text-ink-900">{value}</p>
+      {hint && <p className="mt-1 text-xs leading-normal text-ink-500">{hint}</p>}
     </div>
   );
 }

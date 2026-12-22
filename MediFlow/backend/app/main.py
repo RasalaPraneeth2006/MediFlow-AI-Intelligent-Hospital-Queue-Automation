@@ -7,7 +7,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
 from app.errors import install_error_handlers
-from app.routers import admin, auth, clinical, patient, platform, public, reception
+from app.routers import admin, ai, auth, clinical, patient, platform, public, reception
 
 logger = logging.getLogger("mediflow.access")
 
@@ -57,6 +57,7 @@ def create_app() -> FastAPI:
         public.router,
         auth.router,
         patient.router,
+        ai.router,
         reception.router,
         clinical.router,
         admin.router,

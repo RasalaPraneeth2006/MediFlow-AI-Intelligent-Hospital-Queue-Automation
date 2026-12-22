@@ -87,6 +87,7 @@ def patient(p: Patient) -> dict:
         "dob": p.dob.isoformat() if p.dob else None,
         "sex": p.sex,
         "address": p.address,
+        "preferred_language": p.preferred_language or "en",
         "mrn": p.mrn,
         "is_demo": p.is_demo,
     }

@@ -11,16 +11,18 @@ import { Field, Input, Select, Textarea } from "@/components/ui/Field";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { LoadingBlock } from "@/components/ui/Spinner";
 import { useToast } from "@/components/ui/Toast";
-import { api, errorMessage, type Patient, type Sex } from "@/lib/api";
+import { api, errorMessage, type LangCode, type Patient, type Sex } from "@/lib/api";
 import { todayISO } from "@/lib/format";
 import { useApiData } from "@/lib/hooks";
+import { SUPPORTED_LANGS, useI18n } from "@/lib/i18n";
 import { updatePatientInSession } from "@/lib/session";
 
 export function ProfileForm() {
+  const { t } = useI18n();
   const me = useApiData(() => api.patient.me(), []);
   return (
     <div className="mx-auto max-w-2xl">
-      <PageHeader title="My profile" description="Keep your details up to date for the front desk." />
+      <PageHeader title={t("profile.title")} description={t("profile.desc")} />
       {me.loading ? (
         <LoadingBlock />
       ) : me.error || !me.data ? (
@@ -36,10 +38,12 @@ export function ProfileForm() {
 
 function ProfileEditor({ patient, onSaved }: { patient: Patient; onSaved: (p: Patient) => void }) {
   const toast = useToast();
+  const { lang, setLang, t } = useI18n();
   const [name, setName] = useState(patient.full_name);
   const [dob, setDob] = useState(patient.dob ?? "");
   const [sex, setSex] = useState<Sex | "">(patient.sex ?? "");
   const [address, setAddress] = useState(patient.address ?? "");
+  const [preferredLang, setPreferredLang] = useState<LangCode>(patient.preferred_language ?? lang);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [nameError, setNameError] = useState<string | null>(null);
@@ -47,7 +51,7 @@ function ProfileEditor({ patient, onSaved }: { patient: Patient; onSaved: (p: Pa
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (name.trim().length < 2) {
-      setNameError("Please enter your full name.");
+      setNameError(t("profile.errName"));
       return;
     }
     setNameError(null);
@@ -59,10 +63,12 @@ function ProfileEditor({ patient, onSaved }: { patient: Patient; onSaved: (p: Pa
         dob: dob || null,
         sex: sex || null,
         address: address.trim() || null,
+        preferred_language: preferredLang,
       });
       updatePatientInSession(updated);
+      setLang(preferredLang, { syncServer: false });
       onSaved(updated);
-      toast.success("Profile saved");
+      toast.success(t("profile.savedToast"));
     } catch (err) {
       setError(errorMessage(err));
     } finally {
@@ -74,37 +80,56 @@ function ProfileEditor({ patient, onSaved }: { patient: Patient; onSaved: (p: Pa
     <Card>
       <CardBody>
         <div className="mb-5 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 px-4 py-3 text-sm">
-          <span className="text-ink-500">MRN</span>
+          <span className="text-ink-500">{t("profile.mrn")}</span>
           <span className="font-mono font-semibold text-ink-900">{patient.mrn}</span>
-          <span className="text-ink-500">Mobile</span>
+          <span className="text-ink-500">{t("profile.mobile")}</span>
           <span className="font-semibold text-ink-900">+91 {patient.phone}</span>
           <DemoBadge />
         </div>
         <form onSubmit={submit} noValidate className="space-y-4">
-          <Field label="Full name" required error={nameError}>
+          <Field label={t("profile.fullName")} required error={nameError}>
             {(p) => <Input {...p} autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} />}
           </Field>
           <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Date of birth">
+            <Field label={t("profile.dob")}>
               {(p) => <Input {...p} type="date" max={todayISO()} value={dob} onChange={(e) => setDob(e.target.value)} />}
             </Field>
-            <Field label="Sex">
+            <Field label={t("profile.sex")}>
               {(p) => (
                 <Select {...p} value={sex} onChange={(e) => setSex(e.target.value as Sex | "")}>
-                  <option value="">Prefer not to say</option>
-                  <option value="female">Female</option>
-                  <option value="male">Male</option>
-                  <option value="other">Other</option>
+                  <option value="">{t("profile.sexPlaceholder")}</option>
+                  <option value="female">{t("profile.sexFemale")}</option>
+                  <option value="male">{t("profile.sexMale")}</option>
+                  <option value="other">{t("profile.sexOther")}</option>
                 </Select>
               )}
             </Field>
           </div>
-          <Field label="Address">
+          <Field label={t("profile.language")} hint={t("profile.languageHint")}>
+            {(p) => (
+              <Select
+                {...p}
+                value={preferredLang}
+                onChange={(e) => {
+                  const next = e.target.value as LangCode;
+                  setPreferredLang(next);
+                  setLang(next, { syncServer: true });
+                }}
+              >
+                {SUPPORTED_LANGS.map((l) => (
+                  <option key={l.code} value={l.code}>
+                    {l.native} ({l.label})
+                  </option>
+                ))}
+              </Select>
+            )}
+          </Field>
+          <Field label={t("profile.address")}>
             {(p) => <Textarea {...p} autoComplete="street-address" value={address} onChange={(e) => setAddress(e.target.value)} />}
           </Field>
           {error && <Alert tone="danger">{error}</Alert>}
           <Button type="submit" loading={busy} icon={<Save className="size-4" aria-hidden />}>
-            Save profile
+            {t("profile.saveBtn")}
           </Button>
         </form>
       </CardBody>

@@ -5,6 +5,7 @@ import { DemoBadge } from "@/components/ui/Badge";
 import { EmptyState } from "@/components/ui/EmptyState";
 import type { Notification } from "@/lib/api";
 import { cn, formatDateTime } from "@/lib/format";
+import { useI18n } from "@/lib/i18n";
 
 export function NotificationsList({
   items,
@@ -13,12 +14,13 @@ export function NotificationsList({
   items: Notification[];
   onRead: (n: Notification) => void;
 }) {
+  const { t } = useI18n();
   if (items.length === 0)
-    return <EmptyState icon={<Bell className="size-5" aria-hidden />} title="No messages yet" description="Visit updates will appear here." />;
+    return <EmptyState icon={<Bell className="size-5" aria-hidden />} title={t("notifications.emptyTitle")} description={t("notifications.emptyDesc")} />;
   return (
     <div>
       <p className="flex items-center gap-1.5 border-b border-slate-100 px-5 py-2 text-xs text-ink-500">
-        <MessageSquareOff className="size-3.5" aria-hidden /> Demo inbox — no SMS or WhatsApp is sent.
+        <MessageSquareOff className="size-3.5" aria-hidden /> {t("notifications.demoInbox")}
       </p>
       <ul className="divide-y divide-slate-100">
         {items.map((n) => (

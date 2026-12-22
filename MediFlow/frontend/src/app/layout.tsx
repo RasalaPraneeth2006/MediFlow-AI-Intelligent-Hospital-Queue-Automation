@@ -1,17 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import {
-  Bricolage_Grotesque,
   Instrument_Serif,
+  Inter,
   JetBrains_Mono,
-  Plus_Jakarta_Sans,
+  Noto_Sans_Devanagari,
+  Noto_Sans_Tamil,
+  Noto_Sans_Telugu,
 } from "next/font/google";
 import { DemoBanner } from "@/components/layout/DemoBanner";
 import { ToastProvider } from "@/components/ui/Toast";
+import { I18nProvider } from "@/lib/i18n";
 import "./globals.css";
 
-const jakarta = Plus_Jakarta_Sans({ variable: "--font-jakarta", subsets: ["latin"], display: "swap" });
-const display = Bricolage_Grotesque({ variable: "--font-display-face", subsets: ["latin"], display: "swap" });
+const inter = Inter({
+  variable: "--font-inter",
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  display: "swap",
+});
 const mono = JetBrains_Mono({ variable: "--font-mono-face", subsets: ["latin"], display: "swap" });
+const notoTelugu = Noto_Sans_Telugu({ variable: "--font-noto-te", subsets: ["telugu"], weight: ["400", "500", "600", "700"], display: "swap" });
+const notoDeva = Noto_Sans_Devanagari({ variable: "--font-noto-hi", subsets: ["devanagari"], weight: ["400", "500", "600", "700"], display: "swap" });
+const notoTamil = Noto_Sans_Tamil({ variable: "--font-noto-ta", subsets: ["tamil"], weight: ["400", "500", "600", "700"], display: "swap" });
 // Italic accent word in headlines (Manoj style).
 const script = Instrument_Serif({
   variable: "--font-script-face",
@@ -37,7 +47,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-IN" className={`${jakarta.variable} ${display.variable} ${mono.variable} ${script.variable} h-full antialiased`}>
+    <html
+      lang="en-IN"
+      className={`${inter.variable} ${mono.variable} ${script.variable} ${notoTelugu.variable} ${notoDeva.variable} ${notoTamil.variable} h-full antialiased`}
+    >
       <body className="flex min-h-full flex-col">
         <a
           href="#main"
@@ -45,8 +58,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Skip to content
         </a>
-        <DemoBanner />
-        <ToastProvider>{children}</ToastProvider>
+        <I18nProvider>
+          <DemoBanner />
+          <ToastProvider>{children}</ToastProvider>
+        </I18nProvider>
       </body>
     </html>
   );

@@ -8,7 +8,7 @@ export const metadata: Metadata = { title: "Patient sign in" };
 
 export default function PatientLoginPage() {
   return (
-    <AuthLayout aside={<PatientLoginAside />}>
+    <AuthLayout aside={<PatientLoginAside />} showLanguageSelector>
       <Suspense fallback={<LoadingBlock />}>
         <PatientLoginForm />
       </Suspense>

@@ -14,7 +14,7 @@ export function Table({ className, children, ...rest }: HTMLAttributes<HTMLTable
 export function THead({ className, ...rest }: HTMLAttributes<HTMLTableSectionElement>) {
   return (
     <thead
-      className={cn("border-b border-slate-200 bg-slate-50/70 text-xs uppercase tracking-wide text-ink-500", className)}
+      className={cn("border-b border-slate-200 bg-slate-50/90 text-xs uppercase tracking-[0.05em] text-ink-500", className)}
       {...rest}
     />
   );
@@ -25,7 +25,7 @@ export function TBody({ className, ...rest }: HTMLAttributes<HTMLTableSectionEle
 }
 
 export function TR({ className, ...rest }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={cn("align-top", className)} {...rest} />;
+  return <tr className={cn("align-top transition-colors hover:bg-slate-50/60", className)} {...rest} />;
 }
 
 export function TH({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement>) {
@@ -33,5 +33,5 @@ export function TH({ className, ...rest }: ThHTMLAttributes<HTMLTableCellElement
 }
 
 export function TD({ className, ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
-  return <td className={cn("px-4 py-3 text-ink-700", className)} {...rest} />;
+  return <td className={cn("px-4 py-3 text-[0.9375rem] leading-snug text-ink-700", className)} {...rest} />;
 }

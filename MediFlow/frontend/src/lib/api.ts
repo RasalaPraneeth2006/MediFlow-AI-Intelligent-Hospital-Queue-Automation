@@ -76,6 +76,7 @@ export type StaffUser = {
 };
 
 export type Sex = "male" | "female" | "other";
+export type LangCode = "en" | "te" | "hi" | "ta";
 
 export type Patient = {
   id: number;
@@ -84,6 +85,7 @@ export type Patient = {
   dob: string | null;
   sex: Sex | null;
   address: string | null;
+  preferred_language?: LangCode;
   mrn: string;
   is_demo: true;
 };
@@ -405,6 +407,71 @@ export type ProfileUpdate = {
   dob?: string | null;
   sex?: Sex | null;
   address?: string | null;
+  preferred_language?: LangCode;
+};
+
+export type AiQuota = {
+  limit: number;
+  used_today: number;
+  remaining: number;
+  resets_at: string;
+  timezone: string;
+};
+
+export type AiPendingAction = {
+  type: "book_appointment" | "cancel_appointment";
+  hospital_id?: number;
+  hospital_name?: string;
+  department_id?: number;
+  department_name?: string;
+  doctor_id?: number | null;
+  doctor_name?: string | null;
+  slot_date?: string;
+  appointment_id?: number;
+};
+
+export type AiMessage = {
+  id: number;
+  role: "user" | "assistant";
+  content: string;
+  intent: string | null;
+  is_emergency: boolean;
+  meta: {
+    suggestions?: string[];
+    links?: { label: string; href: string }[];
+    pending_action?: AiPendingAction;
+    emergency?: boolean;
+    rate_limited?: boolean;
+    llm_enhanced?: boolean;
+    [k: string]: unknown;
+  };
+  created_at: string;
+};
+
+export type AiConversation = {
+  id: number;
+  language: LangCode;
+  has_pending_action: boolean;
+  messages: AiMessage[];
+};
+
+export type AiStatusResponse = AiQuota & {
+  language: LangCode;
+  supported_languages: LangCode[];
+  provider: string;
+  ollama_available: boolean;
+  model: string;
+};
+
+export type AiConversationResponse = {
+  conversation: AiConversation;
+  quota: AiQuota;
+};
+
+export type AiChatResponse = {
+  conversation_id: number;
+  reply: AiMessage;
+  quota: AiQuota;
 };
 
 export type AppointmentCreate = {
@@ -748,6 +815,18 @@ export const api = {
     notifications: () => request<Notification[]>("/patient/notifications"),
     markRead: (id: number) =>
       request<Notification>(`/patient/notifications/${id}/read`, { method: "POST" }),
+  },
+
+  ai: {
+    status: () => request<AiStatusResponse>("/patient/ai/status"),
+    conversation: (language?: LangCode) =>
+      request<AiConversationResponse>("/patient/ai/conversation", { query: { language } }),
+    newConversation: (language?: LangCode) =>
+      request<AiConversationResponse>("/patient/ai/conversations/new", { method: "POST", query: { language } }),
+    chat: (body: { message: string; conversation_id?: number | null; language?: LangCode }) =>
+      request<AiChatResponse>("/patient/ai/chat", { method: "POST", body }),
+    confirm: (body: { conversation_id: number; confirm: boolean; language?: LangCode }) =>
+      request<AiChatResponse>("/patient/ai/confirm", { method: "POST", body }),
   },
 
   reception: {

@@ -98,6 +98,7 @@ class Patient(Base):
     dob: Mapped[date | None] = mapped_column(Date, nullable=True)
     sex: Mapped[str | None] = mapped_column(String(10), nullable=True)
     address: Mapped[str | None] = mapped_column(String(300), nullable=True)
+    preferred_language: Mapped[str] = mapped_column(String(10), default="en", server_default="en")
     is_demo: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
 
@@ -336,3 +337,41 @@ class SupportTicket(Base):
 
     hospital: Mapped[Hospital] = relationship()
     created_by: Mapped[User] = relationship()
+
+
+class AiConversation(Base):
+    """Persistent conversational session for the AI Patient Assistant."""
+
+    __tablename__ = "ai_conversations"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    language: Mapped[str] = mapped_column(String(10), default="en")
+    context: Mapped[dict] = mapped_column(JSON, default=dict)
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, onupdate=utcnow)
+
+    patient: Mapped[Patient] = relationship()
+    messages: Mapped[list["AiMessage"]] = relationship(
+        back_populates="conversation", order_by="AiMessage.id", cascade="all, delete-orphan"
+    )
+
+
+class AiMessage(Base):
+    """Individual user/assistant message with metadata for safety and quota tracking."""
+
+    __tablename__ = "ai_messages"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    conversation_id: Mapped[int] = mapped_column(ForeignKey("ai_conversations.id"), index=True)
+    patient_id: Mapped[int] = mapped_column(ForeignKey("patients.id"), index=True)
+    role: Mapped[str] = mapped_column(String(15))  # user | assistant
+    content: Mapped[str] = mapped_column(Text)
+    intent: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    is_emergency: Mapped[bool] = mapped_column(Boolean, default=False)
+    counts_towards_limit: Mapped[bool] = mapped_column(Boolean, default=True)
+    meta: Mapped[dict] = mapped_column(JSON, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=utcnow, index=True)
+
+    conversation: Mapped[AiConversation] = relationship(back_populates="messages")

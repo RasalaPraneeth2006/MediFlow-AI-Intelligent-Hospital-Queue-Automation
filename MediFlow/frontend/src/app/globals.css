@@ -1,8 +1,8 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-display-face), var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), var(--font-noto-hi), var(--font-noto-te), var(--font-noto-ta), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: var(--font-inter), var(--font-noto-hi), var(--font-noto-te), var(--font-noto-ta), ui-sans-serif, system-ui, -apple-system, sans-serif;
   --font-mono: var(--font-mono-face), ui-monospace, SFMono-Regular, Menlo, monospace;
   --font-script: var(--font-script-face), Georgia, serif;
 
@@ -19,19 +19,19 @@
   --color-brand-900: #093e3b;
   --color-brand-950: #042624;
 
-  /* Ink: text */
+  /* Ink: text (refined for stronger WCAG AA readability) */
   --color-ink-900: #0f1d2b;
-  --color-ink-700: #33485c;
-  --color-ink-500: #5b6f82;
-  --color-ink-300: #a9b7c4;
+  --color-ink-700: #2b3f52;
+  --color-ink-500: #4b6073;
+  --color-ink-300: #8fa1b2;
 
   /* Surfaces */
-  --color-canvas: #f6f9f9;
+  --color-canvas: #f5f8f9;
   --color-mint: #e9f7f2;
   --color-sky-tint: #eaf4fb;
 
-  --shadow-card: 0 1px 2px rgb(15 29 43 / 0.04), 0 4px 16px -6px rgb(15 29 43 / 0.08);
-  --shadow-lift: 0 2px 4px rgb(15 29 43 / 0.05), 0 16px 40px -12px rgb(15 29 43 / 0.18);
+  --shadow-card: 0 1px 2px rgb(15 29 43 / 0.04), 0 4px 14px -6px rgb(15 29 43 / 0.07);
+  --shadow-lift: 0 2px 6px rgb(15 29 43 / 0.06), 0 16px 36px -12px rgb(15 29 43 / 0.16);
 }
 
 :root {
@@ -42,7 +42,14 @@ body {
   background: var(--color-canvas);
   color: var(--color-ink-900);
   font-family: var(--font-sans);
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
 }
 
 /* Visible, consistent focus ring for keyboard users. */
@@ -90,6 +97,21 @@ body {
   .flow-line {
     animation: none;
   }
+  .ai-fab-ring {
+    animation: none;
+  }
+}
+
+@keyframes ai-glow {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgb(31 146 131 / 0.35), 0 8px 24px -6px rgb(15 118 110 / 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgb(31 146 131 / 0.08), 0 12px 30px -6px rgb(15 118 110 / 0.55);
+  }
+}
+.ai-fab-ring {
+  animation: ai-glow 3.2s ease-in-out infinite;
 }
 
 /* ---------- Manoj-style homepage ---------- */

@@ -28,6 +28,7 @@ class OtpVerify(Body):
 
 
 Sex = Literal["male", "female", "other"]
+LanguageCode = Literal["en", "te", "hi", "ta"]
 
 
 class PatientUpdate(Body):
@@ -35,6 +36,7 @@ class PatientUpdate(Body):
     dob: date | None = None
     sex: Sex | None = None
     address: str | None = Field(default=None, max_length=300)
+    preferred_language: LanguageCode | None = None
 
 
 class AppointmentCreate(Body):
@@ -233,3 +235,15 @@ class EligibilityInput(Body):
     residence_years: int | None = Field(default=None, ge=0, le=120)
     has_bpl_or_ration_card: bool | None = None
     in_secc_list: bool | None = None
+
+
+class AiChatRequest(Body):
+    message: str = Field(min_length=1, max_length=1500)
+    conversation_id: int | None = None
+    language: LanguageCode | None = None
+
+
+class AiConfirmActionRequest(Body):
+    conversation_id: int
+    confirm: bool
+    language: LanguageCode | None = None
